@@ -1,0 +1,59 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #f6f7f9;
+  color: #1d2433;
+}
+
+.contenedor {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.contenedor input {
+  width: 100%;
+  padding: 0.7rem;
+  font-size: 1rem;
+  box-sizing: border-box;
+  border: 1px solid #c9ced8;
+  border-radius: 6px;
+}
+
+.contenedor input:focus-visible {
+  outline: 2px solid #1f5fbf;
+  outline-offset: 1px;
+}
+
+.aviso {
+  margin: 1rem 0;
+  font-weight: 600;
+}
+
+.aviso.error {
+  color: #b00020;
+}
+
+.lista {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+}
+
+.tarjeta {
+  background: #fff;
+  border: 1px solid #dde1e8;
+  border-radius: 6px;
+  padding: 0.8rem 1rem;
+  margin-bottom: 0.8rem;
+}
+
+.tarjeta h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
+}
+
+.tarjeta p {
+  margin: 0.2rem 0;
+  overflow-wrap: anywhere;
+}

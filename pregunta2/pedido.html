@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registro de pedido</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 480px; margin: 2rem auto; padding: 0 1rem; color: #1d2433; }
+    label { display: block; margin-top: 0.9rem; font-weight: 600; }
+    input { width: 100%; padding: 0.55rem; margin-top: 0.3rem; box-sizing: border-box; border: 1px solid #c9ced8; border-radius: 6px; font-size: 1rem; }
+    button { margin-top: 1.2rem; padding: 0.65rem 1.3rem; font-size: 1rem; border: 0; border-radius: 6px; background: #1f5fbf; color: #fff; cursor: pointer; }
+    button:hover { background: #184c99; }
+    #mensaje { margin-top: 1.2rem; font-weight: 600; }
+    .ok { color: #1b7f3b; }
+    .error { color: #b00020; }
+    pre { background: #f2f4f8; padding: 1rem; border-radius: 6px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>Registro de pedido</h1>
+
+  <form id="formPedido" novalidate>
+    <label for="cliente">Nombre del cliente</label>
+    <input type="text" id="cliente">
+
+    <label for="producto">Producto</label>
+    <input type="text" id="producto">
+
+    <label for="cantidad">Cantidad</label>
+    <input type="number" id="cantidad" step="any">
+
+    <label for="precio">Precio unitario (S/)</label>
+    <input type="number" id="precio" step="any">
+
+    <button type="button" id="btnRegistrar">Registrar pedido</button>
+  </form>
+
+  <p id="mensaje"></p>
+  <pre id="resultado"></pre>
+
+  <script>
+    const IGV = 0.18;
+    const UMBRAL_DESCUENTO = 200;
+    const PORCENTAJE_DESCUENTO = 0.10;
+    const campoCliente = document.getElementById("cliente");
+    const campoProducto = document.getElementById("producto");
+    const campoCantidad = document.getElementById("cantidad");
+    const campoPrecio = document.getElementById("precio");
+    const btnRegistrar = document.getElementById("btnRegistrar");
+    const mensaje = document.getElementById("mensaje");
+    const resultado = document.getElementById("resultado");
+
+    const soles = new Intl.NumberFormat("es-PE", { style: "currency", currency: "PEN" });
+
+    function redondear(numero) {
+      return Math.round(numero * 100) / 100;
+    }
+
+    function leerFormulario() {
+      const cliente = campoCliente.value.trim();
+      const producto = campoProducto.value.trim();
+      const cantidad = Number(campoCantidad.value);
+      const precio = Number(campoPrecio.value);
+
+      if (cliente === "" || producto === "" || campoCantidad.value === "" || campoPrecio.value === "") {
+        throw new Error("Todos los campos son obligatorios.");
+      }
+
+      if (cantidad <= 0 || precio <= 0) {
+        throw new Error("La cantidad y el precio unitario deben ser mayores que cero.");
+      }
+
+      return { cliente, producto, cantidad, precio };
+    }
+
+    function calcularPedido(datos) {
+      const subtotal = datos.cantidad * datos.precio;
+      const igv = subtotal * IGV;
+      const totalAntesDescuento = subtotal + igv;
+      let descuento;
+      if (totalAntesDescuento > UMBRAL_DESCUENTO) {
+        descuento = totalAntesDescuento * PORCENTAJE_DESCUENTO;
+      } else {
+        descuento = 0;
+      }
+
+      const totalFinal = totalAntesDescuento - descuento;
+
+      return {
+        cliente: datos.cliente,
+        producto: datos.producto,
+        cantidad: datos.cantidad,
+        precioUnitario: datos.precio,
+        subtotal: redondear(subtotal),
+        igv: redondear(igv),
+        totalAntesDescuento: redondear(totalAntesDescuento),
+        descuento: redondear(descuento),
+        totalFinal: redondear(totalFinal)
+      };
+    }
+
+    function registrarPedido() {
+      try {
+        const datos = leerFormulario();
+        const pedido = calcularPedido(datos);
+
+        const json = JSON.stringify(pedido, null, 2);
+
+        mensaje.textContent = "Pedido registrado. Total a pagar: " + soles.format(pedido.totalFinal);
+        mensaje.className = "ok";
+        resultado.textContent = json;
+        console.log(json);
+      } catch (error) {
+        mensaje.textContent = error.message;
+        mensaje.className = "error";
+        resultado.textContent = "";
+      }
+    }
+
+    btnRegistrar.addEventListener("click", registrarPedido);
+  </script>
+</body>
+</html>
